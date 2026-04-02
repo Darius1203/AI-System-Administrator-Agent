@@ -1,0 +1,14 @@
+# Fisiere specifice editorului si python
+.idea/
+__pycache__/
+
+# Mediul virtual
+.venv/
+venv/
+env/
+
+# Fisiere cu variabile de mediu/secrete
+.env
+
+# Folderul cu modelul de cativa GB
+ollama_data/

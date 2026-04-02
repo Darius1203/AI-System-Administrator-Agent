@@ -1,0 +1,56 @@
+version: '3.8'
+
+services:
+  ollama:
+    image: my_final_ollama_v7
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: custom_ollama
+    container_name: ollama_service
+    volumes:
+      - ./ollama_data:/root/.ollama
+    ports:
+      - "11434:11434"
+    environment:
+      - OLLAMA_HOST=0.0.0.0
+      - OLLAMA_NUM_CTX=4096
+      - OLLAMA_KEEP_ALIVE=-1
+    entrypoint: ["/bin/bash", "/usr/local/bin/ollama_init.sh"]
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:11434"]
+      interval: 10s
+      timeout: 10s
+      retries: 30
+      start_period: 60s
+
+  mcp_server:
+    image: my_final_mcp_server_v7
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: mcp_server_builder
+    container_name: mcp_server_service
+    ports:
+      - "8100:8100"
+    volumes:
+      - ./Folder_test:/app/Folder_test
+    depends_on:
+      ollama:
+        condition: service_healthy
+    command: ["python", "mcp_server.py"]
+
+  adk_agent:
+    image: my_final_adk_agent_v7
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: adk_agent_builder
+    container_name: adk_agent_service
+    ports:
+      - "8000:8000"
+    environment:
+      - OLLAMA_API_BASE=http://ollama:11434
+    depends_on:
+      mcp_server:
+        condition: service_started

@@ -1,0 +1,4 @@
+fastmcp
+uvicorn
+psutil
+mcp>=1.0.0
